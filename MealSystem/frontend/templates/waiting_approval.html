@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MealMate - Waiting Approval</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-lg shadow-2xl p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">MealMate</h1>
+                <p class="text-gray-600">Bachelor Meal Management System</p>
+            </div>
+
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-yellow-600 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" clip-rule="evenodd"/>
+                        <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0015.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Waiting for Approval</h2>
+                <p class="text-gray-600">Your request to join the mess has been submitted.</p>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                <p class="text-blue-800">
+                    <strong>Status:</strong> Pending approval from mess admin
+                </p>
+                <p class="text-blue-700 text-sm mt-2">
+                    The admin will review your request and approve or reject it. Please wait...
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <button 
+                    id="refreshBtn" 
+                    class="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition"
+                >
+                    Check Status
+                </button>
+                
+                <button 
+                    id="logoutBtn" 
+                    class="w-full bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition"
+                >
+                    Logout
+                </button>
+            </div>
+
+            <div id="statusMessage" class="mt-6 p-4 rounded-lg hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh status every 5 seconds
+        setInterval(checkStatus, 5000);
+
+        async function checkStatus() {
+            try {
+                const response = await fetch('/user/profile');
+                if (response.ok) {
+                    const user = await response.json();
+                    
+                    if (user.status === 'approved') {
+                        window.location.href = '/';
+                    } else if (user.status === 'rejected') {
+                        showMessage('Your request was rejected by the admin.', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking status:', error);
+            }
+        }
+
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('statusMessage');
+            msgDiv.classList.remove('hidden');
+            if (type === 'error') {
+                msgDiv.classList.add('bg-red-100', 'border-l-4', 'border-red-500');
+                msgDiv.classList.remove('bg-green-100', 'border-green-500');
+                msgDiv.innerHTML = `<p class="text-red-800">${message}</p>`;
+            } else {
+                msgDiv.classList.add('bg-green-100', 'border-l-4', 'border-green-500');
+                msgDiv.classList.remove('bg-red-100', 'border-red-500');
+                msgDiv.innerHTML = `<p class="text-green-800">${message}</p>`;
+            }
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', checkStatus);
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/logout');
+            window.location.href = '/login';
+        });
+    </script>
+</body>
+</html>

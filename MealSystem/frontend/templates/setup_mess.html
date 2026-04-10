@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MealMate - Setup Mess</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f9fafb;
+            --text: #0f172a;
+            --muted: #64748b;
+            --surface: rgba(255, 255, 255, 0.7);
+            --border: rgba(148, 163, 184, 0.16);
+            --shadow: 0 28px 60px rgba(15, 23, 42, 0.12);
+            --input-bg: rgba(248, 250, 252, 0.95);
+            --input-border: #dbe4f0;
+            --primary-start: #4f46e5;
+            --primary-end: #2563eb;
+            --green-accent: rgba(34, 197, 94, 0.38);
+            --blue-accent: rgba(37, 99, 235, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(79, 70, 229, 0.08), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.1), transparent 30%),
+                var(--bg);
+        }
+
+        .page-shell {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 20px;
+        }
+
+        .onboarding-wrap {
+            width: min(1120px, 100%);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #4f46e5;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .page-header h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2rem, 3vw, 3rem);
+            letter-spacing: -0.05em;
+        }
+
+        .page-header p {
+            margin: 0 auto;
+            max-width: 640px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .glass-card.create-card {
+            border-color: var(--green-accent);
+        }
+
+        .glass-card.join-card {
+            border-color: var(--blue-accent);
+        }
+
+        .card-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 18px;
+        }
+
+        .create-card .card-badge {
+            background: rgba(34, 197, 94, 0.12);
+            color: #16a34a;
+        }
+
+        .join-card .card-badge {
+            background: rgba(37, 99, 235, 0.12);
+            color: #2563eb;
+        }
+
+        .glass-card h2 {
+            margin: 0 0 8px;
+            font-size: 1.55rem;
+            letter-spacing: -0.03em;
+        }
+
+        .card-copy {
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .field-group {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field-group label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .input-shell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 0 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .input-shell:focus-within {
+            border-color: rgba(79, 70, 229, 0.45);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .input-shell i {
+            width: 16px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.96rem;
+        }
+
+        .input-shell input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 1rem;
+            padding: 15px 0;
+            text-transform: none;
+        }
+
+        .input-shell input::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-shell input.uppercase {
+            text-transform: uppercase;
+        }
+
+        .feedback {
+            display: none;
+            border-radius: 12px;
+            padding: 13px 14px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .feedback.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .feedback.success {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .primary-button {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 18px;
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 18px 28px rgba(79, 70, 229, 0.18);
+            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .primary-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 22px 34px rgba(79, 70, 229, 0.22);
+        }
+
+        .logout-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .logout-button {
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(255, 255, 255, 0.55);
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .logout-button:hover {
+            background: rgba(255, 255, 255, 0.82);
+            color: var(--text);
+            transform: translateY(-1px);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.34);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 24px 28px;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .spinner {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            border: 4px solid rgba(79, 70, 229, 0.18);
+            border-top-color: #4f46e5;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-card p {
+            margin: 0;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 860px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-shell {
+                padding: 28px 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .glass-card {
+                padding: 22px;
+                border-radius: 16px;
+            }
+
+            .page-header {
+                margin-bottom: 22px;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <div class="onboarding-wrap">
+            <header class="page-header">
+                <p class="eyebrow">Onboarding</p>
+                <h1>Set up your mess workspace</h1>
+                <p>Start a new meal management system for your group or join an existing one with a secure invite code.</p>
+            </header>
+
+            <div class="cards-grid">
+                <section class="glass-card create-card">
+                    <div class="card-badge">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <h2>Create a Mess</h2>
+                    <p class="card-copy">Start a new meal system for your group</p>
+
+                    <form id="createMessForm" class="form-grid">
+                        <div class="field-group">
+                            <label for="messName">Mess Name</label>
+                            <div class="input-shell">
+                                <i class="fa-solid fa-house-user"></i>
+                                <input
+                                    type="text"
+                                    id="messName"
+                                    name="messName"
+                                    placeholder="Enter your mess name"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div id="createErrorMessage" class="feedback error"></div>
+                        <div id="createSuccessMessage" class="feedback success"></div>
+
+                        <button type="submit" class="primary-button">Create Mess</button>
+                    </form>
+                </section>
+
+                <section class="glass-card join-card">
+                    <div class="card-badge">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </div>
+                    <h2>Join a Mess</h2>
+                    <p class="card-copy">Enter a code to join an existing mess</p>
+
+                    <form id="joinMessForm" class="form-grid">
+                        <div class="field-group">
+                            <label for="joinCode">Join Code</label>
+                            <div class="input-shell">
+                                <i class="fa-solid fa-key"></i>
+                                <input
+                                    type="text"
+                                    id="joinCode"
+                                    name="joinCode"
+                                    class="uppercase"
+                                    placeholder="e.g., ABC12345"
+                                    required
+                                    maxlength="8"
+                                >
+                            </div>
+                        </div>
+
+                        <div id="joinErrorMessage" class="feedback error"></div>
+                        <div id="joinSuccessMessage" class="feedback success"></div>
+
+                        <button type="submit" class="primary-button">Join Mess</button>
+                    </form>
+                </section>
+            </div>
+
+            <div class="logout-wrap">
+                <button id="logoutBtn" class="logout-button" type="button">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        document.getElementById('createMessForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const messName = document.getElementById('messName').value.trim();
+            const errorMsg = document.getElementById('createErrorMessage');
+            const successMsg = document.getElementById('createSuccessMessage');
+
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/mess/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mess_name: messName })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    successMsg.innerHTML = `<strong>Success!</strong> Mess created. Join Code: <strong>${data.join_code}</strong>`;
+                    successMsg.classList.add('show');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    errorMsg.textContent = data.error || 'Failed to create mess';
+                    errorMsg.classList.add('show');
+                }
+            } catch (error) {
+                errorMsg.textContent = 'An error occurred. Please try again.';
+                errorMsg.classList.add('show');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        document.getElementById('joinMessForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const joinCode = document.getElementById('joinCode').value.trim().toUpperCase();
+            const errorMsg = document.getElementById('joinErrorMessage');
+            const successMsg = document.getElementById('joinSuccessMessage');
+
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/mess/join', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ join_code: joinCode })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    successMsg.textContent = 'Joined successfully. Waiting for admin approval...';
+                    successMsg.classList.add('show');
+                    setTimeout(() => {
+                        window.location.href = '/waiting-approval';
+                    }, 2000);
+                } else {
+                    errorMsg.textContent = data.error || 'Failed to join mess';
+                    errorMsg.classList.add('show');
+                }
+            } catch (error) {
+                errorMsg.textContent = 'An error occurred. Please try again.';
+                errorMsg.classList.add('show');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/logout');
+            window.location.href = '/login';
+        });
+    </script>
+</body>
+</html>

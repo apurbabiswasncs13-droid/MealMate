@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MealMate - Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="pb-20">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-purple-600">MealMate Admin</h1>
+            <div class="flex gap-4">
+                <a href="/" class="text-gray-600 hover:text-purple-600">Dashboard</a>
+                <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-purple-500 border-t-purple-700 mx-auto mb-4"></div>
+            <p class="text-gray-700">Processing...</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto p-4 mt-8">
+        <!-- Mess Info -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Mess Information</h2>
+            <div id="messInfo" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <p class="text-gray-600">Mess Name</p>
+                    <p id="messName" class="text-xl font-bold text-gray-800">Loading...</p>
+                </div>
+                <div>
+                    <p class="text-gray-600">Join Code</p>
+                    <p id="joinCode" class="text-xl font-bold text-purple-600 font-mono">Loading...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Users Section -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Pending Users</h2>
+            
+            <div id="pendingUsersContainer" class="space-y-4">
+                <p class="text-gray-600 text-center py-8">Loading pending users...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadMessInfo() {
+            try {
+                const response = await fetch('/api/mess/info');
+                if (response.ok) {
+                    const mess = await response.json();
+                    document.getElementById('messName').textContent = mess.name;
+                    document.getElementById('joinCode').textContent = mess.join_code;
+                }
+            } catch (error) {
+                console.error('Error loading mess info:', error);
+            }
+        }
+
+        async function loadPendingUsers() {
+            try {
+                const response = await fetch('/api/admin/pending-users');
+                if (response.ok) {
+                    const users = await response.json();
+                    const container = document.getElementById('pendingUsersContainer');
+                    
+                    if (users.length === 0) {
+                        container.innerHTML = '<p class="text-gray-600 text-center py-8 col-span-full">No pending users</p>';
+                        return;
+                    }
+                    
+                    container.innerHTML = '';
+                    users.forEach(user => {
+                        const card = document.createElement('div');
+                        card.className = 'bg-gray-50 rounded p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4';
+                        const createdDate = new Date(user.created_at).toLocaleDateString();
+                        
+                        card.innerHTML = `
+                            <div class="flex-1">
+                                <p class="font-bold text-gray-800">${user.username}</p>
+                                <p class="text-sm text-gray-600">Requested on ${createdDate}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="approve-btn bg-green-500 hover:bg-green-700 text-white px-4 py-2 rounded transition" data-user-id="${user.id}">
+                                    Approve
+                                </button>
+                                <button class="reject-btn bg-red-500 hover:bg-red-700 text-white px-4 py-2 rounded transition" data-user-id="${user.id}">
+                                    Reject
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                    
+                    // Add event listeners
+                    document.querySelectorAll('.approve-btn').forEach(btn => {
+                        btn.addEventListener('click', () => approveUser(btn.dataset.userId));
+                    });
+                    
+                    document.querySelectorAll('.reject-btn').forEach(btn => {
+                        btn.addEventListener('click', () => rejectUser(btn.dataset.userId));
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading pending users:', error);
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        async function approveUser(userId) {
+            showLoading();
+            try {
+                const response = await fetch(`/api/admin/approve-user/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    await loadPendingUsers();
+                } else {
+                    alert('Failed to approve user');
+                }
+            } catch (error) {
+                alert('Error approving user: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function rejectUser(userId) {
+            if (!confirm('Are you sure you want to reject this user?')) return;
+            
+            showLoading();
+            try {
+                const response = await fetch(`/api/admin/reject-user/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    await loadPendingUsers();
+                } else {
+                    alert('Failed to reject user');
+                }
+            } catch (error) {
+                alert('Error rejecting user: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/logout');
+            window.location.href = '/login';
+        });
+
+        // Initial load
+        loadMessInfo();
+        loadPendingUsers();
+
+        // Refresh every 10 seconds
+        setInterval(loadPendingUsers, 10000);
+    </script>
+</body>
+</html>
